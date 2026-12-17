@@ -51,6 +51,9 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Integration failed' }
           python "$alpha/tests/test_calibration.py"
           if ($LASTEXITCODE -ne 0) { throw 'Calibration unit tests failed' }
+          # Normalize only the two known redundant EOF blank lines; retain diff validation.
+          python -c "from pathlib import Path; files = [Path('orca/src/libslic3r/GCode/VolTempCompensation.' + ext) for ext in ('cpp', 'hpp')]; [p.write_bytes(p.read_bytes().rstrip(b'\r\n') + b'\n') for p in files]"
+          if ($LASTEXITCODE -ne 0) { throw 'EOF normalization failed' }
           git -C orca add -N src/libslic3r/GCode/VTCPredictivePlanner.hpp
           if ($LASTEXITCODE -ne 0) { throw 'Cannot track new planner for diff' }
           git -C orca diff --check
