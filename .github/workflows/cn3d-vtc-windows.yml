@@ -1,0 +1,108 @@
+name: CN3D Predictive VTC - Windows x64 alpha
+
+on:
+  push:
+    branches:
+      - feat/cn3d-predictive-vtc
+    paths:
+      - .github/workflows/cn3d-vtc-windows.yml
+      - CN3D_VTC_Predictive_Alpha_v0.1.zip
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cn3d-vtc-windows
+  cancel-in-progress: false
+
+jobs:
+  portable:
+    runs-on: windows-latest
+    timeout-minutes: 350
+    steps:
+      - name: Checkout CN3D alpha
+        uses: actions/checkout@v7
+        with:
+          path: cn3d
+          persist-credentials: false
+
+      - name: Checkout pinned VTC source
+        uses: actions/checkout@v7
+        with:
+          repository: tommasobbianchi/Orca-Cad
+          ref: e0853ac437392b8a4fb1f7997ca199af8007d376
+          path: orca
+          persist-credentials: false
+
+      - name: Verify and integrate the exact CN3D alpha
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $zip = 'cn3d/CN3D_VTC_Predictive_Alpha_v0.1.zip'
+          if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne '206976d722911af74a37b25a65969626fe7bdbdf779a4329b536355acf0b42ca') {
+            throw 'Unexpected alpha archive hash'
+          }
+          Expand-Archive -LiteralPath $zip -DestinationPath alpha
+          $alpha = 'alpha/CN3D_VTC_Predictive_Alpha_v0.1'
+          python "$alpha/apply_to_orca.py" orca
+          if ($LASTEXITCODE -ne 0) { throw 'Integration dry-run failed' }
+          python "$alpha/apply_to_orca.py" orca --apply
+          if ($LASTEXITCODE -ne 0) { throw 'Integration failed' }
+          python "$alpha/tests/test_calibration.py"
+          if ($LASTEXITCODE -ne 0) { throw 'Calibration unit tests failed' }
+          git -C orca add -N src/libslic3r/GCode/VTCPredictivePlanner.hpp
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot track new planner for diff' }
+          git -C orca diff --check
+          if ($LASTEXITCODE -ne 0) { throw 'Source diff check failed' }
+          git -C orca diff --stat
+          git -C orca diff --binary --output="$env:GITHUB_WORKSPACE/vtc-integrated.patch"
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot write source diff' }
+
+      - name: Upload integrated source diff
+        uses: actions/upload-artifact@v7
+        with:
+          name: CN3D-VTC-integrated-source-diff
+          path: vtc-integrated.patch
+          if-no-files-found: error
+
+      - name: Set up CMake and Ninja
+        uses: lukka/get-cmake@latest
+        with:
+          cmakeVersion: '~4.3.0'
+          useLocalCache: true
+          useCloudCache: true
+
+      - name: Set up MSBuild
+        uses: microsoft/setup-msbuild@v3
+
+      - name: Build Windows dependencies
+        working-directory: orca
+        shell: pwsh
+        run: |
+          .\build_win.bat -d --arch x64 -l -x
+          if ($LASTEXITCODE -ne 0) { throw "Dependency build failed ($LASTEXITCODE)" }
+
+      - name: Compile and install portable slicer
+        working-directory: orca
+        shell: pwsh
+        run: |
+          .\build_win.bat -s -i --arch x64 --build-dir build -l -x
+          if ($LASTEXITCODE -ne 0) { throw "Slicer build failed ($LASTEXITCODE)" }
+          $exe = Get-ChildItem 'build/OrcaSlicer' -File -Filter '*.exe' | Where-Object { $_.Name -match '^orca-?slicer\.exe$' }
+          if (-not $exe) {
+            throw 'Expected portable executable was not produced'
+          }
+          @'
+          CN3D Predictive VTC Alpha v0.1 - experimental unsigned Windows x64 build.
+          Base: tommasobbianchi/Orca-Cad e0853ac437392b8a4fb1f7997ca199af8007d376
+          Verify generated G-code and temperature limits before printing.
+          '@ | Set-Content 'build/OrcaSlicer/CN3D-VTC-BUILD.txt'
+
+      - name: Upload portable Windows build
+        uses: actions/upload-artifact@v7
+        with:
+          name: CN3D-Predictive-VTC-Alpha-v0.1-Windows-x64-portable
+          path: orca/build/OrcaSlicer/
+          retention-days: 14
+          if-no-files-found: error
