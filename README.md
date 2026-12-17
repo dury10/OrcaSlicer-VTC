@@ -1,3 +1,69 @@
+# CN3D — Predictive Volumetric Temperature Compensation (VTC)
+
+**An experimental approach to consistent extrusion temperature and surface finish in FFF 3D printing.**
+
+Concept and original idea: Nadir @ CN3D. Initial native C++ implementation: Tommaso Bianchi. See the [original OrcaSlicer pull request #14086](https://github.com/OrcaSlicer/OrcaSlicer/pull/14086).
+
+## How It All Started
+
+It all started with a relatively simple feature we used in SuperSlicer back in 2022–2023: the ability to change the nozzle temperature at specific layer heights.
+
+When moving to OrcaSlicer, we missed this feature because it allowed us to manually compensate for temperature-related surface inconsistencies throughout a print.
+
+While discussing the missing functionality with Tommaso Bianchi, we started explaining not only **what we wanted, but also why we needed it.** That conversation helped us define the problem more clearly and raised a more interesting question:
+
+> What if the slicer could automatically anticipate these temperature adjustments instead of requiring us to manually decide when and where they should happen?
+
+And that is how the CN3D VTC project began.
+
+## From Practical Observations to Scientific Evidence
+
+At CN3D, our initial motivation was purely visual. We wanted to understand why certain areas of a printed object appeared matte while others appeared glossy, despite using the same filament and a constant nozzle temperature.
+
+Changes in printing speed and volumetric flow affect the time the filament spends inside the hotend. Under different flow conditions, the effective temperature of the extruded material can therefore change even when the hotend temperature remains constant.
+
+Rather than manually adjusting temperatures at specific layer heights, we envisioned a system capable of analysing the planned extrusion process and anticipating thermal adjustments based on future extrusion demand.
+
+Our philosophy is simple:
+
+> **We are not trying to maintain a constant hotend temperature. We are trying to maintain the most consistent effective temperature of the extruded material possible, to achieve a uniform surface finish without sacrificing printing speed.**
+
+While developing a solution to this problem, we discovered several scientific studies that experimentally measured and quantified the physical phenomenon we had independently observed. It was encouraging to see that what we had been noticing visually was supported by real measurements under controlled laboratory conditions.
+
+This also opens up another potential opportunity: beyond achieving a uniform surface finish, more consistent extrusion conditions may improve interlayer bonding and mechanical consistency. These potential benefits remain to be experimentally validated for VTC.
+
+## Scientific References
+
+The following independent studies support the physical principles behind our approach:
+
+- **Pennsylvania State University (2022)** — [Real-Time Sensing of Output Polymer Flow Temperature and Volumetric Flowrate in Fused Filament Fabrication Process](https://doi.org/10.3390/ma15020618). Examines the relationship between extrusion flow and actual polymer temperature, rather than relying solely on the hotend temperature setpoint.
+- **Anderegg et al. (2019)** — [In-situ monitoring of polymer flow temperature and pressure in extrusion based additive manufacturing](https://doi.org/10.1016/j.addma.2019.01.002). Reports measured melt-temperature changes of up to 6.5 °C under varying extrusion conditions.
+- **Roberto Spina (2025)** — [Surface appearance of poly lactic acid due to variations in material extrusion processing parameters](https://doi.org/10.1038/s41598-025-14484-0). Investigates how processing parameters affect the surface appearance of PLA.
+
+These publications provide independent scientific support for the underlying physical problem. They do not represent validation of the CN3D VTC algorithm itself.
+
+## Predictive VTC Approach
+
+- Use the user-selected nozzle temperature and maximum volumetric flow as the reference conditions.
+- Analyse upcoming extrusion demand along the planned print timeline.
+- Reduce the temperature when a sustained reduction in volumetric flow justifies compensation.
+- Anticipate both cooling and reheating based on the calibrated thermal response of the hotend under extrusion.
+- Smooth transitions and ignore short or physically impossible-to-compensate flow variations.
+- Prioritise safe extrusion and consistent visible surfaces, using less visually sensitive extrusion phases for transitions where feasible.
+- Calibrate thermal response for each relevant printer, hotend and filament combination, with a proposed Klipper/Moonraker-assisted calibration workflow.
+
+## Development Alpha v0.1
+
+- [Predictive VTC source package (ZIP)](CN3D_VTC_Predictive_Alpha_v0.1.zip)
+- [Project Brief v0.2 (English)](CN3D_VTC_Project_Brief_v0.2_EN.pdf)
+- [Implementation and Calibration Guide v0.1 (English)](CN3D_VTC_Implementation_and_Calibration_Guide_v0.1_EN.pdf)
+
+**Development status:** experimental alpha proposal. Full slicer integration, compilation and physical validation of this alpha remain pending.
+
+---
+
+## Upstream OrcaSlicer documentation
+
 <div align="center">
 
 <picture>
