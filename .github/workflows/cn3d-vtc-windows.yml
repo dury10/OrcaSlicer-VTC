@@ -6,7 +6,7 @@ on:
       - feat/cn3d-predictive-vtc
     paths:
       - .github/workflows/cn3d-vtc-windows.yml
-      - CN3D_VTC_Predictive_Alpha_v0.1.zip
+      - CN3D_VTC_Predictive_Alpha_v0.3.zip
   workflow_dispatch:
 
 permissions:
@@ -39,12 +39,12 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $zip = 'cn3d/CN3D_VTC_Predictive_Alpha_v0.1.zip'
-          if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne '206976d722911af74a37b25a65969626fe7bdbdf779a4329b536355acf0b42ca') {
+          $zip = 'cn3d/CN3D_VTC_Predictive_Alpha_v0.3.zip'
+          if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne '5763bde75ae74ae6f1f6f76d5cf74baa4e5225d696bcfe2c38c4ed6cb213a611') {
             throw 'Unexpected alpha archive hash'
           }
           Expand-Archive -LiteralPath $zip -DestinationPath alpha
-          $alpha = 'alpha/CN3D_VTC_Predictive_Alpha_v0.1'
+          $alpha = 'alpha/CN3D_VTC_Predictive_Alpha_v0.3'
           python "$alpha/apply_to_orca.py" orca
           if ($LASTEXITCODE -ne 0) { throw 'Integration dry-run failed' }
           python "$alpha/apply_to_orca.py" orca --apply
@@ -97,7 +97,7 @@ jobs:
             throw 'Expected portable executable was not produced'
           }
           @'
-          CN3D Predictive VTC Alpha v0.1 - experimental unsigned Windows x64 build.
+          CN3D Predictive VTC Alpha v0.3 - experimental unsigned Windows x64 build.
           Base: tommasobbianchi/Orca-Cad e0853ac437392b8a4fb1f7997ca199af8007d376
           Verify generated G-code and temperature limits before printing.
           '@ | Set-Content 'build/OrcaSlicer/CN3D-VTC-BUILD.txt'
@@ -105,7 +105,7 @@ jobs:
       - name: Upload portable Windows build
         uses: actions/upload-artifact@v7
         with:
-          name: CN3D-Predictive-VTC-Alpha-v0.1-Windows-x64-portable
+          name: CN3D-Predictive-VTC-Alpha-v0.3-Windows-x64-portable
           path: orca/build/OrcaSlicer/
           retention-days: 14
           if-no-files-found: error
