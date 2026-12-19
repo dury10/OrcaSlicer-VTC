@@ -4,6 +4,33 @@
 
 Concept and original idea: Nadir @ CN3D. Initial native C++ implementation: Tommaso Bianchi. See the [original OrcaSlicer pull request #14086](https://github.com/OrcaSlicer/OrcaSlicer/pull/14086).
 
+## Current release — Alpha v0.3 (work in progress)
+
+**By makers, for makers.** We develop CN3D VTC because we want a better printing experience for ourselves and the community. The source is open for inspection, modification and contributions under the applicable open-source licenses. Ideas, feedback and support are welcome.
+
+| Resource | Purpose |
+| --- | --- |
+| [Alpha v0.3 source package (ZIP)](CN3D_VTC_Predictive_Alpha_v0.3.zip) | Integration code, planner, calibration tools and tests |
+| [Engineering progress report (v0.1–v0.3)](CN3D_VTC_Engineering_Progress_Report_Alpha_v0.1_to_v0.3_EN.pdf) | Findings, design evolution and simulations |
+| [Windows installation and community testing](CN3D_VTC_Windows_Installation_and_Community_Testing_EN.pdf) | Portable installation, backup and feedback |
+| [Klipper / Moonraker calibration guide](CN3D_VTC_Klipper_Moonraker_Calibration_Guide_EN.pdf) | Supervised calibration and profile guidance |
+| [CHANGELOG](CHANGELOG.md) | Development history |
+| [GitHub Actions](https://github.com/dury10/OrcaSlicer-VTC/actions) | Windows x64 portable build status and artifacts |
+
+### What's new
+
+VTC uses estimated volumetric flow after slicing constraints rather than speed alone. It uses time-based lookahead, adaptive partial compensation, and avoids unnecessary restoration to nominal temperature at the end of sustained low-flow printing. Alpha v0.2 was an internal development milestone; we proceeded directly to v0.3 for the next public build. Alpha v0.3 adds optional, bounded temporary thermal setpoints with a predicted release to accelerate transitions while keeping firmware PID in control. This shaping is **disabled by default** and requires validated thermal measurements. No direct heater-power commands or new blocking waits are introduced. Nominal G-code timing remains approximate, and block thermistor temperature is not actual melt temperature.
+
+### Help us test
+
+Check Actions for the latest successful Alpha v0.3 Windows x64 portable build; the source ZIP is not an executable. Preserve your existing installation and back up your profiles. Follow the installation and calibration guides. We welcome repeatable A/B comparisons with VTC off and on, across printers, hotends, filaments, chamber conditions and geometries. Include the exact alpha version, printer/nozzle, filament, baseline temperature, maximum volumetric flow, calibration and settings, G-code, temperature plots, and photos in consistent lighting. Report unsuccessful tests too, and remove private information before sharing.
+
+### Important disclaimer
+
+**EXPERIMENTAL ALPHA — WORK IN PROGRESS, NOT A FINISHED PRODUCT.** Software tests and simulations do not establish hardware safety or guarantee improved surface finish or bonding. Use only within verified equipment and material limits, supervise all tests, preserve firmware protections, and stop if behavior is unexpected. Never leave experimental heating or extrusion unattended. Participate at your own risk and responsibility. To the extent permitted by applicable law, the contributors provide this experimental work without warranty and accept no liability for resulting damage or loss. Review the applicable source licenses and notices. This branch is independent of the upstream PR; it is not an official OrcaSlicer release.
+
+---
+
 ## How It All Started
 
 It all started with a relatively simple feature we used in SuperSlicer back in 2022–2023: the ability to change the nozzle temperature at specific layer heights.
@@ -58,7 +85,7 @@ These publications provide independent scientific support for the underlying phy
 - [Project Brief v0.2 (English)](CN3D_VTC_Project_Brief_v0.2_EN.pdf)
 - [Implementation and Calibration Guide v0.1 (English)](CN3D_VTC_Implementation_and_Calibration_Guide_v0.1_EN.pdf)
 
-**Development status:** experimental alpha proposal. Full slicer integration, compilation and physical validation of this alpha remain pending.
+**Historical status:** Alpha v0.1 was compiled for Windows x64; initial G-code checks informed subsequent development. Physical validation remains pending.
 
 ---
 
